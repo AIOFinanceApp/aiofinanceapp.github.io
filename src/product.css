@@ -96,3 +96,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .calendar-artwork{width:min(100%,320px);margin:0 auto;min-width:0}.calendar-artwork img{display:block;width:100%;height:auto;border-radius:12px}
 @media(max-width:850px){#cash-flow .split{grid-template-columns:1fr}}
 @media(max-width:520px){#cash-flow .duo{grid-template-columns:1fr;gap:28px}#cash-flow .duo .phone{transform:none}}
+
+.blueprint-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:clamp(25px,5vw,68px)}
+.blueprint-preview{min-width:0;margin:0}
+.blueprint-preview a{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 18px 42px #00130e55}
+.blueprint-preview img{display:block;width:100%;height:auto}
+.blueprint-preview figcaption{margin-top:12px}
+@media(max-width:760px){.blueprint-layout{grid-template-columns:1fr}}
