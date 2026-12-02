@@ -11,12 +11,18 @@ const validDate=typeof date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && Nu
 if(date!==null && !validDate) throw Error('privacyEffectiveDate must be null or a real YYYY-MM-DD date.');
 if(process.argv.includes('--publish') && !validDate) throw Error('Publication blocked: set the actual policy effective date after owner approval.');
 const effective=validDate?'<p class="policy-status">Effective '+new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))+'</p>':'';
-const shell=read('src/index.html'), support=read('src/support.html');
-const pages=[['home','',read('src/home.html'),'AIO Finance — Your Entire Financial Picture'],['features','features',read('src/features.html'),'Features — AIO Finance'],['privacy','privacy',read('src/privacy.html').replace('<!-- EFFECTIVE_DATE -->',effective),'Privacy Policy — AIO Finance'],['support','support',support.replace('<h2 id="support-title" tabindex="-1">','<h1 id="support-title" tabindex="-1">').replace('A better perspective.</h2>','A better perspective.</h1>'),'Support — AIO Finance']];
+const shell=read('src/index.html');
+const pages = [
+  ['home', '', read('src/home.html'), 'AIO Finance | Private Personal Finance and Planning', 'Organize your budget, accounts and net worth, explore financial decisions and create reports. AIO Finance is a local-first iPhone beta with no bank connections.'],
+  ['features', 'features', read('src/features.html'), 'Features | Budgeting, Estate Organization and Planning | AIO Finance', 'Explore cash flow, net worth tracking, retirement planning, debt payoff, estate organization and sample financial PDFs.'],
+  ['privacy', 'privacy', read('src/privacy.html').replace('<!-- EFFECTIVE_DATE -->', effective), 'Privacy Policy | AIO Finance', 'Learn how AIO Finance handles local financial records, encryption, imports, backups, reports and website visits.'],
+  ['support', 'support', read('src/support.html'), 'Support and Frequently Asked Questions | AIO Finance', 'Find help with AIO Finance beta availability, encrypted backups, phone replacement and statement imports, or report a bug.']
+];
 fs.mkdirSync(path.join(out,'assets'),{recursive:true});
-for(const name of ['styles.css','app.js'])fs.copyFileSync(path.join(root,'src',name),path.join(out,name));
+// Remove outputs owned by the retired split stylesheet and scripts from prior local builds.
+for (const retired of ['styles.css', 'app.js', 'reports.js']) fs.rmSync(path.join(out, retired), { force: true });
 for(const name of ['icon-64.png','icon-180.png'])fs.copyFileSync(path.join(root,'src/assets',name),path.join(out,'assets',name));
-const productFiles=['product.css','product.js','themes.js','reports.js'];
+const productFiles=['product.css','product.js','themes.js'];
 for(const name of productFiles)fs.copyFileSync(path.join(root,'src',name),path.join(out,name));
 fs.cpSync(path.join(root,'src/assets/product'),path.join(out,'assets/product'),{recursive:true});
 const versionedProductFiles=Object.fromEntries(productFiles.map(name => {
@@ -24,17 +30,27 @@ const versionedProductFiles=Object.fromEntries(productFiles.map(name => {
   return [name,name+'?v='+hash];
 }));
 const site='https://aiofinanceapp.github.io/';
-for(const [entry,folder,content,title] of pages){
-  const isProduct=entry==='home'||entry==='features';
-  const scripts=entry==='home'?['themes.js','product.js']:['reports.js','product.js'];
-  const productAssets=isProduct?'<link rel="stylesheet" href="'+versionedProductFiles['product.css']+'">'+scripts.map(name=>'<script src="'+versionedProductFiles[name]+'" defer></script>').join(''):'';
+for(const [entry,folder,content,title,description] of pages){
+  const scripts=entry==='home'?['themes.js','product.js']:[];
+  const productAssets='<link rel="stylesheet" href="'+versionedProductFiles['product.css']+'">'+scripts.map(name=>'<script src="'+versionedProductFiles[name]+'" defer></script>').join('');
   const canonical=new URL(folder?folder+'/':'',site).href;
+  const image = new URL('assets/product/social-preview.webp', site).href;
+  const meta = [
+    ['name','description',description], ['property','og:type','website'],
+    ['property','og:site_name','AIO Finance'], ['property','og:title',title],
+    ['property','og:description',description], ['property','og:url',canonical],
+    ['property','og:image',image], ['property','og:image:width','1200'],
+    ['property','og:image:height','630'], ['property','og:image:alt','AIO Finance home and budget screens with fictional financial records'],
+    ['name','twitter:card','summary_large_image']
+  ].map(([attribute,key,value]) => '<meta '+attribute+'="'+key+'" content="'+value+'">').join('\n');
+  const schema = entry === 'home' ? '<script type="application/ld+json">'+JSON.stringify({
+    '@context':'https://schema.org', '@type':'WebSite', name:'AIO Finance', url:site, description
+  })+'</script>' : '';
   const target=path.join(out,folder);fs.mkdirSync(target,{recursive:true});
   let html=shell.replace('<!-- PAGE_BASE -->',folder?'<base href="../">':'').replace('<!-- PAGE_TITLE -->',title).replace('<!-- PAGE_ENTRY -->',entry).replace('<!-- PAGE_CONTENT -->',content)
-   .replace('<!-- PRODUCT_ASSETS -->',productAssets)
+   .replace('<!-- PRODUCT_ASSETS -->',productAssets).replace('<!-- PAGE_META -->',meta+schema)
    .replace('<!-- CANONICAL -->',canonical)
-   .replace('<!-- BODY_CLASS -->',isProduct?'refined '+entry:'');
-    if(isProduct)html=html.replace('<link rel="stylesheet" href="styles.css">','');
+   .replace('<!-- BODY_CLASS -->',entry);
   if(entry==='home')html=html.replace('href="./">Home','href="./" aria-current="page">Home');
   if(folder)html=html.replace(/href="#/g,'href="'+folder+'/#');
   if(entry!=='home')html=html.replace('href="'+entry+'/">','href="'+entry+'/" aria-current="page">');

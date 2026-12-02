@@ -1,4 +1,5 @@
-window.AIO_THEMES = {
+/** @type {{dark: [string, string, string][], light: [string, string, string][]}} */
+const aioThemes = {
   "dark": [
     [
       "dollar-dark",

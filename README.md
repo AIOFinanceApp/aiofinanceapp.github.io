@@ -1,4 +1,4 @@
-﻿# AIO Finance
+# AIO Finance
 
 Official product, Privacy Policy and Support website for AIO Finance.
 
@@ -17,14 +17,14 @@ Open http://127.0.0.1:4173/. Ctrl+C stops the preview.
 On Windows, Preview.cmd runs the same local preview.
 
 ## Maintain
-src/index.html owns the shared shell. src/home.html owns the homepage. src/privacy.html owns the complete policy. src/support.html is shared by the homepage and Support page. Edit these sources and rebuild; never edit dist by hand.
-The existing app icon is included only as small website PNG assets. The financial illustration uses fictional figures and is not an app screenshot.
+src/index.html owns the shared shell. src/home.html owns the homepage. src/features.html, src/privacy.html and src/support.html own their respective pages. src/product.css supplies shared styling. Edit these sources and rebuild; never edit dist by hand.
+Product imagery comes from AIO Finance app renders. Sample PDFs use AIO Finance report output with fictional data. Keep development evidence and browser captures outside the website source.
 There is no backend, analytics integration, external font, tracking cookie or contact form. GitHub Pages supplies static hosting; its own data practices are described in the policy.
 
 ## Validate
 Run node scripts/build.mjs and node scripts/check.mjs.
 For strict browser JavaScript checking with an existing TypeScript installation, set TYPESCRIPT_PATH to its typescript/lib/typescript.js file and run node scripts/typecheck.mjs.
-For optional linting, use an installed ESLint with eslint.config.mjs against src/app.js and scripts/*.mjs. No compiler or lint dependency is needed for hosting.
+For optional linting, use an installed ESLint with eslint.config.mjs against src/product.js, src/themes.js and scripts/*.mjs. No compiler or lint dependency is needed for hosting.
 
 ## Publication
 site.config.json owns the policy effective date. It records the real publication date; keep that date unless the policy is revised. New policy dates must reflect actual approved publication, not a placeholder or invented historical date.
