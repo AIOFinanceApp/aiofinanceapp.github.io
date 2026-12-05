@@ -65,9 +65,21 @@ figcaption { margin-top: 10px; font-size: .875rem; }
 .phone img { width: 100%; }
 .feature-phone { width: min(100%, 230px); }
 .capabilities, .report-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(15px, 3vw, 36px); }
+@media (min-width: 761px) {
+  .capability-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .capabilities article { border-top: 1px solid var(--line); padding-top: 13px; }
 .capabilities article p { margin-bottom: 0; }
 .beta { font-size: .88em; font-weight: 500; }
+.retirement-feature { grid-column: 1 / -1; }
+@media (min-width: 900px) {
+  .retirement-feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(15px, 3vw, 36px); }
+  .retirement-feature .feature-captures { margin: 0; }
+}
+.feature-captures { margin: 20px 0; }
+.feature-captures > div { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); align-items: start; gap: clamp(10px, 2vw, 22px); }
+.feature-captures a { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+.feature-captures img { display: block; width: 100%; height: auto; }
 .blueprint-wide > div { max-width: 48rem; }
 .blueprint-preview { margin: 22px 0 0; }
 .blueprint-preview a { display: block; }

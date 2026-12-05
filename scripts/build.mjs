@@ -13,9 +13,9 @@ if(process.argv.includes('--publish') && !validDate) throw Error('Publication bl
 const effective=validDate?'<p class="policy-status">Effective '+new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))+'</p>':'';
 const shell=read('src/index.html');
 const pages = [
-  ['home', '', read('src/home.html'), 'AIO Finance | Private Personal Finance and Planning', 'Organize your budget, accounts and net worth, explore financial decisions and create reports. AIO Finance is a local-first iPhone beta with no bank connections.'],
+  ['home', '', read('src/home.html'), 'AIO Finance | Private Personal Finance and Planning', 'Organize your budget, accounts and net worth, explore financial decisions and create reports. AIO Finance is a local-first iPhone and iPad beta with no bank connections.'],
   ['features', 'features', read('src/features.html'), 'Features | Budgeting, Estate Organization and Planning | AIO Finance', 'Explore cash flow, net worth tracking, retirement planning, debt payoff, estate organization and sample financial PDFs.'],
-  ['privacy', 'privacy', read('src/privacy.html').replace('<!-- EFFECTIVE_DATE -->', effective), 'Privacy Policy | AIO Finance', 'Learn how AIO Finance handles local financial records, encryption, imports, backups, reports and website visits.'],
+  ['privacy', 'privacy', read('src/privacy.html').replace('<!-- EFFECTIVE_DATE -->', effective), 'Privacy Policy | AIO Finance', 'Learn how AIO Finance handles local financial records, optional sync and sharing, backups, exports and website visits.'],
   ['support', 'support', read('src/support.html'), 'Support and Frequently Asked Questions | AIO Finance', 'Find help with AIO Finance beta availability, encrypted backups, phone replacement and statement imports, or report a bug.']
 ];
 fs.mkdirSync(path.join(out,'assets'),{recursive:true});
