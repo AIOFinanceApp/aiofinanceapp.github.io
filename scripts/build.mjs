@@ -25,9 +25,15 @@ for(const name of ['icon-64.png','icon-180.png'])fs.copyFileSync(path.join(root,
 const productFiles=['product.css','product.js','themes.js'];
 for(const name of productFiles)fs.copyFileSync(path.join(root,'src',name),path.join(out,name));
 fs.cpSync(path.join(root,'src/assets/product'),path.join(out,'assets/product'),{recursive:true});
+const productImageRoot=path.join(out,'assets/product');
+const themePreviews=fs.readdirSync(productImageRoot)
+  .filter(name=>/-(home|budget|assets|planning)\.webp$/.test(name)).sort();
 const versionedProductFiles=Object.fromEntries(productFiles.map(name => {
-  const hash=createHash('sha256').update(fs.readFileSync(path.join(out,name))).digest('hex').slice(0,16);
-  return [name,name+'?v='+hash];
+  const hash=createHash('sha256').update(fs.readFileSync(path.join(out,name)));
+  if(name==='product.js'){
+    for(const preview of themePreviews) hash.update(preview).update(fs.readFileSync(path.join(productImageRoot,preview)));
+  }
+  return [name,name+'?v='+hash.digest('hex').slice(0,16)];
 }));
 const site='https://aiofinanceapp.github.io/';
 for(const [entry,folder,content,title,description] of pages){
@@ -51,6 +57,11 @@ for(const [entry,folder,content,title,description] of pages){
    .replace('<!-- PRODUCT_ASSETS -->',productAssets).replace('<!-- PAGE_META -->',meta+schema)
    .replace('<!-- CANONICAL -->',canonical)
    .replace('<!-- BODY_CLASS -->',entry);
+  if(entry==='home'){
+    const previewVersion=new URL(versionedProductFiles['product.js'],site).search;
+    html=html.replace('id="theme-img" loading="lazy" src="assets/product/dollar-dark-budget.webp"',
+      'id="theme-img" loading="lazy" src="assets/product/dollar-dark-budget.webp'+previewVersion+'"');
+  }
   if(entry==='home')html=html.replace('href="./">Home','href="./" aria-current="page">Home');
   if(folder)html=html.replace(/href="#/g,'href="'+folder+'/#');
   if(entry!=='home')html=html.replace('href="'+entry+'/">','href="'+entry+'/" aria-current="page">');

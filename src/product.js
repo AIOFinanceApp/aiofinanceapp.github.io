@@ -1,5 +1,7 @@
 /** @type {Record<string, string>} */
 const screens = {home:'Home',budget:'Budget',assets:'Assets',planning:'Planning'};
+const productScript = document.currentScript;
+const previewVersion = productScript instanceof HTMLScriptElement ? new URL(productScript.src).search : '';
 /** @param {string} group @param {[string, string, string?][]} options @param {(id: string) => void} onChange */
 function buttons(group, options, onChange) {
  const wrapper = document.getElementById(group);
@@ -27,7 +29,7 @@ function buttons(group, options, onChange) {
 function picture(id, name, alt) {
  const image = document.getElementById(id);
  if (!(image instanceof HTMLImageElement)) return;
- image.src = 'assets/product/'+name+'.webp';
+ image.src = 'assets/product/'+name+'.webp'+previewVersion;
  image.alt = alt;
  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
    image.getAnimations().forEach(animation=>animation.cancel());
