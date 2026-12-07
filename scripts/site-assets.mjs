@@ -125,6 +125,8 @@ export const siteAssets = [
   "assets/product/overhaul-rowan-timeline.webp",
   "assets/product/overhaul-rowan-trends.webp",
   "assets/product/overhaul-sandbox.webp",
+  "assets/product/sandbox-hawaii-iphone.webp",
+  "assets/product/sandbox-hawaii-ipad.webp",
   "assets/product/overhaul-blueprint-narrow.svg",
   "assets/product/overhaul-blueprint-wide.svg",
   "assets/product/overhaul-theme-black-copper.webp",

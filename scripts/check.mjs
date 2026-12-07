@@ -36,13 +36,13 @@ for(const page of pages){
 }
 const home=read('index.html'),privacy=read('privacy/index.html'),support=read('support/index.html');
 assert.ok(!home.includes('id="policy-information"'),'Homepage has no full policy');
-for(const name of ['Your Financial Life','No Bank Connections','No Daily Transaction Logging Required','No Subscriptions','Make It Yours','Download AIO Finance','The Sandbox','The Blueprint'])assert.ok(home.includes(name));
+for(const name of ['Your Financial Life','No Bank Connections','No Daily Transaction Logging Required','No Subscriptions','Make It Yours','Download AIO Finance','Planning a Move to Hawaii','Explore Sandbox','The Blueprint'])assert.ok(home.includes(name));
 const features=read('features/index.html');
 for(const name of ['Financial Planning Tools','Financial Management','The Blueprint','Household &amp; Privacy','App Screenshots'])assert.ok(features.includes(name));
 assert.ok(home.includes('fictional data'));
 assert.match(home, /<h1><span>Your Financial Life\.<\/span> <span>All in One Place\.<\/span><\/h1>/);
-assert.match(home, /\$3,870/);
-assert.match(home, /\$37,020/);
+assert.match(home, /Month 1 cash flow after planned savings<\/dt><dd>\u2212\$3,400<\/dd>/);
+assert.match(home, /Lowest modeled accessible cash<\/dt><dd>\$12,000<\/dd>/);
 assert.ok(home.includes('One Purchase. No Subscriptions.'));
 assert.match(support, /Send Feedback, choose Report a Bug or Request a Feature, then select Prepare Email/);
 assert.match(read('404.html'), /href="\/product\.css"/);
