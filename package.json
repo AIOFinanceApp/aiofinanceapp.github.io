@@ -7,7 +7,7 @@
     "build": "node scripts/build.mjs",
     "preview": "node scripts/preview.mjs",
     "check": "node scripts/check.mjs",
-    "lint": "node scripts/check.mjs",
+    "lint": "eslint src/product.js src/themes.js \"scripts/*.mjs\" --max-warnings 0",
     "typecheck": "node scripts/typecheck.mjs"
   }
 }

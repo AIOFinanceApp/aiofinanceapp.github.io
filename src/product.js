@@ -1,7 +1,18 @@
 /** @type {Record<string, string>} */
-const screens = {home:'Home',budget:'Budget',assets:'Assets',planning:'Planning'};
-const productScript = document.currentScript;
-const previewVersion = productScript instanceof HTMLScriptElement ? new URL(productScript.src).search : '';
+const screens = { home: 'Home', budget: 'Budget', assets: 'Assets', planning: 'Planning' };
+const scriptSource = document.currentScript?.getAttribute('src');
+const previewVersion = scriptSource ? new URL(scriptSource, document.baseURI).search : '';
+const featuresMenu = document.querySelector('.features-menu');
+if (featuresMenu) {
+  featuresMenu.addEventListener('keydown', event => {
+    if (!(event instanceof KeyboardEvent) || event.key !== 'Escape' || !featuresMenu.hasAttribute('open')) return;
+    featuresMenu.removeAttribute('open');
+    featuresMenu.querySelector('summary')?.focus();
+  });
+  document.addEventListener('click', event => {
+    if (event.target instanceof Node && !featuresMenu.contains(event.target)) featuresMenu.removeAttribute('open');
+  });
+}
 /** @param {string} group @param {[string, string, string?][]} options @param {(id: string) => void} onChange */
 function buttons(group, options, onChange) {
  const wrapper = document.getElementById(group);
@@ -68,8 +79,10 @@ if (document.getElementById('dark-themes')) {
     markDark(theme);
     markLight(theme);
     markScreen(screen);
-    caption.textContent = title + ' \u00b7 ' + screens[screen];
-    picture('theme-img', theme + '-' + screen, screens[screen] + ' screen in ' + title);
+    const screenLabel = screen === 'budget' ? 'Budget Summary' : screens[screen];
+    caption.textContent = title + ' \u00b7 ' + screenLabel;
+    const asset = screen === 'budget' ? 'overhaul-theme-' + theme : theme + '-' + screen;
+    picture('theme-img', asset, screenLabel + ' in ' + title);
   }
 
   showTheme();
