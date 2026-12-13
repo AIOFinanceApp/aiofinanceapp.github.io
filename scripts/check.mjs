@@ -1,5 +1,5 @@
 import { siteAssets } from './site-assets.mjs';
-import { featurePages, storefront } from './storefront.mjs';
+import { platformNote, copyrightYear, featurePages, storefront } from './storefront.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -8,6 +8,8 @@ import { spawnSync } from 'node:child_process';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),out=path.join(root,'dist');
 const config=JSON.parse(fs.readFileSync(path.join(root,'site.config.json'),'utf8').replace(/^\uFEFF/,''));
 const stores=storefront(config.availability);
+assert.equal(copyrightYear(new Date('2027-01-01T05:59:59Z')),'2026');
+assert.equal(copyrightYear(new Date('2027-01-01T06:00:00Z')),'2027');
 const pages=['index.html','features/index.html','privacy/index.html','support/index.html',...featurePages.map(([slug])=>'features/'+slug+'/index.html')];
 const expected=[...siteAssets,...stores.badges,...pages,'.nojekyll','404.html','product.css','product.js','themes.js','robots.txt','sitemap.xml'].sort();
 function list(d,p=''){return fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?list(path.join(d,e.name),p+e.name+'/'):[p+e.name]);}
@@ -17,6 +19,7 @@ for(const page of pages){
  const html=read(page),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.ok(!/Dismiss Setup|Automatic Setup Tips|Skip Tutorial|Skip for Now|Start Fresh|Guided Tutorial|Start Full Tutorial|Mark Not Applicable/i.test(html), 'Keep onboarding controls in the app');
  assert.equal(ids.length,new Set(ids).size);assert.equal((html.match(/<h1\b/g)||[]).length,1);
+ assert.ok(html.includes('© '+copyrightYear()+' AIO Finance'));
  assert.ok(html.includes('lang="en"')&&html.includes('name="viewport"'));
  assert.ok(!/Prepublication|placeholder|to be set|must be finalized|<!--|Beta information|Beta Access/i.test(html),'No public draft instructions or removed CTAs');
  assert.equal((html.match(/name="description"/g)||[]).length,1);
@@ -37,7 +40,9 @@ for(const page of pages){
 }
 const home=read('index.html'),privacy=read('privacy/index.html'),support=read('support/index.html');
 assert.ok(!home.includes('id="policy-information"'),'Homepage has no full policy');
-for (const name of ['Beyond Budgeting.', 'Your Financial Life.<br>All in One Place.', 'Spreadsheet Power.', 'Your Finances. Your Privacy. Your Control.', 'No Bank Connections', 'No daily transaction logging required', 'No Subscriptions', 'The Blueprint', 'Make it yours.', 'Create your own reports.', 'Fictional data']) assert.ok(home.includes(name), name);
+for (const name of ['Beyond Budgeting.', 'Your Financial Life.<br>All in One Place.', 'Spreadsheet Power.', 'Your Finances. Your Privacy. Your Control.', 'No Bank Connections', 'No Daily Transaction Logging Required', 'No Subscriptions', 'The Blueprint', 'Make it yours.', 'Create your own reports.', 'Fictional data']) assert.ok(home.replace(/<\/?span>/g,'').includes(name), name);
+for (const term of ['Guided Setup','Replay a tutorial','Help &amp; Guide','Explore by Goal',stores.offer]) assert.ok(home.includes(term));
+assert.ok(!home.includes('monthly plan once'));
 const features=read('features/index.html');
 for(const [slug,title] of featurePages) {
   assert.ok(features.includes(title));
@@ -47,7 +52,7 @@ const planning=read('features/financial-planning/index.html');
 const estate=read('features/estate-reporting/index.html');
 const management=read('features/financial-management/index.html');
 for(const term of ['AIO Assistant (Beta)','Statement Analyzer (Beta)','Guided Setup','Explore by Goal']) assert.ok(management.includes(term));
-for(const term of ['Insurance','Master Asset Schedule','beneficiaries','Policy notes stay private']) assert.ok(estate.includes(term));
+for(const term of ['Insurance','Master Asset Schedule','beneficiaries','policy notes stay private']) assert.ok(estate.includes(term));
 for(const term of ['Sandbox','Investment Projection','Financial Freedom','Monte Carlo Analysis','Payoff vs. Investing','Cash Flow Forecast']) assert.ok(planning.includes(term));
 const dollars=value=>'$'+value.toLocaleString('en-US');
 assert.ok(home.includes(dollars(8000-3400-800)));
@@ -73,12 +78,15 @@ assert.ok(planning.includes(dollars(5200+1500)) && planning.includes(dollars(310
 const basic=payoff(0), accelerated=payoff(20000);
 for(const item of [basic,accelerated]) {
   assert.ok(planning.includes(dollars(item.interest/100)));
-  assert.ok(home.includes(item.months+' months'));
+  assert.ok(home.includes(item.months+' months') && planning.includes(item.months+' months'));
 }
 for(const page of [home,planning]){
   assert.ok(page.includes(dollars((basic.interest-accelerated.interest)/100)));
   assert.ok(page.includes((basic.months-accelerated.months)+' months'));
 }
+assert.equal(platformNote({},'cloudOptions'),'');
+assert.doesNotMatch(platformNote({appleCloudBackup:'supported-builds'},'cloudOptions'),/Android/);
+assert.doesNotMatch(platformNote({deviceSync:'supported-builds'},'personalAndShared'),/Household Sharing/);
 const pending={status:'coming-soon',url:null,priceLabel:null,launchMonth:null};
 const apple={status:'live',url:'https://apps.apple.com/app/id123456789',priceLabel:'Apple price',launchMonth:'2027-01'};
 const android={status:'live',url:'https://play.google.com/store/apps/details?id=com.example.finance',priceLabel:null};

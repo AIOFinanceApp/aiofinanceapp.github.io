@@ -1,5 +1,5 @@
 import { siteAssets } from './site-assets.mjs';
-import { featurePages, platformNote, storefront } from './storefront.mjs';
+import { copyrightYear, featurePages, platformNote, storefront } from './storefront.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ const validDate=typeof date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && Nu
 if(date!==null && !validDate) throw Error('privacyEffectiveDate must be null or a real YYYY-MM-DD date.');
 if(process.argv.includes('--publish') && !validDate) throw Error('Publication blocked: set the actual policy effective date after owner approval.');
 const effective=validDate?'<p class="policy-status">Effective '+new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))+'</p>':'';
-const shell=read('src/index.html');
+const shell=read('src/index.html').replace('<!-- COPYRIGHT_YEAR -->',copyrightYear());
 const pages = [
   ['home', '', read('src/home.html'), 'AIO Finance | Beyond Budgeting. Personal Finance Without Bank Connections', 'Your Financial Life. All in One Place. Manage your money, plan retirement and organize your estate without bank connections or subscriptions.'],
   ['features', 'features', read('src/features.html'), 'Financial Management, Planning and Estate Tools | AIO Finance', 'Explore a financial spreadsheet alternative for budgeting, tracking net worth, comparing debt payments, organizing an estate and sharing household records.'],
@@ -66,6 +66,7 @@ for(const [entry,folder,content,title,description] of pages){
    .replace('<!-- CANONICAL -->',canonical)
    .replace('<!-- BODY_CLASS -->',entry)
    .replaceAll('<!-- STORE_ACTION -->',stores.label).replaceAll('<!-- PLATFORM_SUMMARY -->',stores.summary)
+   .replaceAll('<!-- STORE_OFFER -->',stores.offer)
    .replaceAll('<!-- STORE_NOTE -->',stores.note)
    .replaceAll('<!-- PRICE_FAQ -->',stores.priceFaq)
    .replace(/<!-- PLATFORM ([a-zA-Z]+) -->/g,(_,key)=>platformNote(stores.features,key));

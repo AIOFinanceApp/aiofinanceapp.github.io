@@ -271,6 +271,16 @@ body { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .tag { display: block; font-size: .9375rem; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); }
 .lead { padding: 56px 0; }
 .lead .tag { font-size: 1.0625rem; }
+.steps li { text-wrap: balance; }
+.lead :is(b, small) span { display: inline-block; max-width: 100%; text-wrap: balance; }
+@media (min-width: 801px) {
+  /* Keep each headline phrase within the copy column as the grid grows and caps out. */
+  .lead .story-pair > div { container-type: inline-size; }
+  .lead h1 {
+    font-size: clamp(2.5rem, 5vw, 4.25rem);
+    font-size: clamp(2.5rem, 11.7cqi, 4.25rem);
+  }
+}
 .story-band :is(small,figcaption,p.note) { display: block; font-size: .95rem; margin-top: 12px; color: var(--muted); }
 .story-band figure { text-align: center; margin: 0; }
 .story-band figure a { margin: 0; vertical-align: top; max-width: 100%; }
@@ -278,7 +288,7 @@ body { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .lead .device { max-height: 565px; }
 .steps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 28px; margin: 34px 0 15px; padding: 0; list-style: none; }
 .steps li, .lines a, .rows h3, .directory article, .math { padding: 18px 0 5px; border-top: 1px solid var(--line); }
-.steps span, .amount, .numbers strong { color: var(--accent); font-weight: 700; }
+.steps li > span[aria-hidden], .amount, .numbers strong { color: var(--accent); font-weight: 700; }
 .amount { font-size: 4rem; margin: 28px 0 6px; }
 .numbers, .math { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 32px 0; }
 .math { justify-content: space-between; margin: 15px 0; gap: 8px; }
@@ -348,4 +358,30 @@ body { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (max-width: 355px) {
   .steps, .theme-groups { grid-template-columns: 1fr; }
   .site-header nav { justify-content: start; column-gap: 12px; }
+}
+
+/* Keep phrases together when they fit and allow reflow with larger text. */
+#flow h2 span, .tool-name { display: inline-block; max-width: 100%; }
+#at-a-glance h2 span { display: block; }
+#flow .guide-note { max-width: 85ch; font-size: 1.0625rem; color: var(--muted); margin: 18px 0 0; }
+.home .story-band :is(p, figcaption, .rows, summary) { text-wrap: pretty; }
+.home .lead p, .home .story-band :is(.note, figcaption, .guide-note) { text-wrap: balance; }
+.story-band a:not(.zoom) { text-wrap: balance; }
+
+.story-band .actions a { flex: none; max-width: 100%; }
+#themes .choices button { min-width: 0; }
+@media (min-width: 801px) and (max-width: 940px), (max-width: 389px) {
+  #themes .swatches button { font-size: .875rem; padding-inline: 6px; gap: 5px; }
+  #themes .swatch { width: 15px; height: 15px; }
+}
+@media (max-width: 540px) {
+  #flow h2 { font-size: clamp(1.55rem, 7.55vw, 2.5rem); line-height: 1.14; }
+  #flow .guide-note { font-size: 1rem; }
+  #theme-screens { width: 100%; gap: 3px; justify-content: space-between; }
+  #themes #theme-screens button { padding-inline: 2px; text-align: center; }
+}
+@media (max-width: 355px) {
+  .site-header nav { justify-content: space-between; column-gap: 4px; }
+  .lead .actions { column-gap: 10px; }
+  .lead .button { padding-inline: 12px; }
 }

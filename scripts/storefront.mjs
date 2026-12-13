@@ -1,3 +1,8 @@
+// Use the publication build date in the owner's time zone, independent of the policy date.
+export function copyrightYear(date = new Date()) {
+  return new Intl.DateTimeFormat('en-US',{year:'numeric',timeZone:'America/Chicago'}).format(date);
+}
+
 const slots = {
   apple: {name:'App Store', host:'apps.apple.com', path:/^\/(?:[a-z]{2}\/)?app\/(?:[^/]+\/)?id\d+\/?$/, badge:'assets/store/app-store.svg'},
   android: {name:'Google Play', host:'play.google.com', path:/^\/store\/apps\/details\/?$/, badge:'assets/store/google-play.svg'}
@@ -43,17 +48,33 @@ export function storefront(availability) {
       ? listing+'<p>'+escape(platform.priceLabel || 'See listing for local pricing.')+'</p>'
       : '<p>'+upcoming+'</p>')+'</article>';
   }).join('')+'</div>';
-  return {label, summary, note:live ? "Check the store listing for device requirements and local pricing." : "Public downloads aren’t available yet. We’ll post store links here when they’re ready.", badges:platforms.filter(platform=>platform.status==='live').map(platform=>platform.badge), features,
-    priceFaq:'<p>AIO Finance is a one-time purchase with no subscription. See the <a href="./#availability">availability section</a> for storefront pricing and availability.</p>'};
+  return {label, summary, offer:'One-time purchase', note:live ? "Check the store listing for device requirements and local pricing." : "Public downloads aren’t available yet. We’ll post store links here when they’re ready.", badges:platforms.filter(platform=>platform.status==='live').map(platform=>platform.badge), features,
+    priceFaq:'<p>No. AIO Finance is designed for a one-time purchase. See the <a href="./#availability">availability section</a> for storefront pricing and availability.</p>'};
 }
 
 const supportedCopy = {
-  deviceSync: 'Device Sync, in release preview, updates your Personal workspace across supported iPhone and iPad builds using the same Apple Account.',
-  householdSharing: 'Invite people who use their own Apple Accounts into a separate Household workspace on supported iPhone and iPad builds.',
+  deviceSync: 'Device Sync keeps Personal records in sync on supported iPhones and iPads using the same Apple Account.',
+  householdSharing: 'Household Sharing uses separate Apple Accounts and a shared workspace on supported iPhones and iPads.',
   appleCloudBackup: 'Optional iCloud backup requires a compatible Apple build.',
   androidCloudBackup: 'Optional Google Drive backup requires a compatible Android build.'
 };
 
 export function platformNote(features, key) {
-  return features[key] === 'supported-builds' ? supportedCopy[key] : 'Currently unavailable.';
+  const enabled = name => features[name] === 'supported-builds';
+  if (key === 'deviceSyncHelp') return enabled('deviceSync') ? supportedCopy.deviceSync+' Enable it on each device in More → Settings → Backup &amp; Sync.' : 'Device Sync is currently unavailable.';
+  if (key === 'householdHelp') return enabled('householdSharing') ? supportedCopy.householdSharing+' Open Profile → Household to manage access. Your Personal workspace stays separate.' : 'Household Sharing is currently unavailable.';
+  if (key === 'personalAndShared') {
+    if (enabled('deviceSync') && enabled('householdSharing')) {
+      return 'On supported iPhones and iPads, Device Sync uses your Apple Account for Personal records. Household Sharing gives people with their own Apple Accounts access to a separate workspace.';
+    }
+    return ['deviceSync','householdSharing'].filter(enabled).map(name=>supportedCopy[name]).join(' ') || 'Your records stay in your Personal workspace.';
+  }
+  if (key === 'cloudOptions') {
+    const options = [];
+    if (enabled('appleCloudBackup')) options.push('iCloud on iPhone and iPad');
+    if (enabled('androidCloudBackup')) options.push('Google Drive on Android');
+    return options.length ? 'Compatible builds also offer optional backup to '+options.join(' or ')+'.' : '';
+  }
+  if (!Object.hasOwn(supportedCopy,key)) throw Error('Unknown platform note '+key);
+  return enabled(key) ? supportedCopy[key] : 'Currently unavailable.';
 }
