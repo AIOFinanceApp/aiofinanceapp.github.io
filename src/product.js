@@ -9,6 +9,9 @@ if (featuresMenu) {
     featuresMenu.removeAttribute('open');
     featuresMenu.querySelector('summary')?.focus();
   });
+  featuresMenu.addEventListener('focusout', event => {
+    if ('relatedTarget' in event && event.relatedTarget instanceof Node && !featuresMenu.contains(event.relatedTarget)) featuresMenu.removeAttribute('open');
+  });
   document.addEventListener('click', event => {
     if (event.target instanceof Node && !featuresMenu.contains(event.target)) featuresMenu.removeAttribute('open');
   });
@@ -52,11 +55,11 @@ if (document.getElementById('dark-themes')) {
   const names = new Map([...dark, ...light].map(([id, name]) => [id, name]));
   const defaults = new Set(['dollar-dark', 'dollar-light']);
   let theme = 'dollar-dark';
-  let screen = 'budget';
+  let screen = 'home';
 
   /** @param {[string, string, string][]} group @returns {[string, string, string][]} */
   function themeOptions(group) {
-    return group.map(([id, name, color]) => [id, defaults.has(id) ? name + ' \u00b7 Default' : name, color]);
+    return group.map(([id, name, color]) => [id, defaults.has(id) ? name + ' · Default' : name, color]);
   }
 
   /** @param {string} key */

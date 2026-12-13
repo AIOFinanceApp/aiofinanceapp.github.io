@@ -1,8 +1,18 @@
 {
   "privacyEffectiveDate": "2026-12-12",
   "availability": {
-    "apple": { "status": "coming-soon", "url": null, "priceLabel": null },
-    "android": { "status": "coming-soon", "url": null, "priceLabel": null },
+    "apple": {
+      "status": "coming-soon",
+      "url": null,
+      "priceLabel": null,
+      "launchMonth": null
+    },
+    "android": {
+      "status": "coming-soon",
+      "url": null,
+      "priceLabel": null,
+      "launchMonth": null
+    },
     "features": {
       "deviceSync": "supported-builds",
       "householdSharing": "supported-builds",

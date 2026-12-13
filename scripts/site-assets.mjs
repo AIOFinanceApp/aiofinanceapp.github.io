@@ -25,6 +25,8 @@ export const siteAssets = [
   "assets/product/overhaul-blueprint-wide.svg",
   "assets/product/overhaul-expense-entry.webp",
   "assets/product/overhaul-household.webp",
+  "assets/product/overhaul-insurance.webp",
+  "assets/product/overhaul-policy-report.webp",
   "assets/product/overhaul-monte-carlo-drawdown.webp",
   "assets/product/overhaul-monte-carlo.webp",
   "assets/product/overhaul-opportunities.webp",

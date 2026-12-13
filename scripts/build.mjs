@@ -18,8 +18,8 @@ if(process.argv.includes('--publish') && !validDate) throw Error('Publication bl
 const effective=validDate?'<p class="policy-status">Effective '+new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))+'</p>':'';
 const shell=read('src/index.html');
 const pages = [
-  ['home', '', read('src/home.html'), 'AIO Finance | Beyond Budgeting', 'Spreadsheet Power. Your Finances. Your Privacy. Your Control. Organize your finances and explore what comes next. No bank connections or subscriptions.'],
-  ['features', 'features', read('src/features.html'), 'Features | Budgeting, Estate Organization and Planning | AIO Finance', 'Explore Statement Analyzer, AIO Assistant, Monte Carlo Analysis, retirement planning, debt payoff, estate organization and sample financial PDFs.'],
+  ['home', '', read('src/home.html'), 'AIO Finance | Beyond Budgeting. Personal Finance Without Bank Connections', 'Your Financial Life. All in One Place. Manage your money, plan retirement and organize your estate without bank connections or subscriptions.'],
+  ['features', 'features', read('src/features.html'), 'Financial Management, Planning and Estate Tools | AIO Finance', 'Explore a financial spreadsheet alternative for budgeting, tracking net worth, comparing debt payments, organizing an estate and sharing household records.'],
   ['privacy', 'privacy', read('src/privacy.html').replace('<!-- EFFECTIVE_DATE -->', effective), 'Privacy Policy | AIO Finance', 'Learn how AIO Finance handles local financial records, optional sync and sharing, backups, exports and website visits.'],
   ['support', 'support', read('src/support.html'), 'Support and Frequently Asked Questions | AIO Finance', 'Find help with platform availability, encrypted backups, phone replacement and statement imports, or report a bug.'],
   ...featurePages.map(([slug,label,description])=>[slug,'features/'+slug,read('src/feature-'+slug+'.html'),label+' | AIO Finance',description])
@@ -52,8 +52,9 @@ for(const [entry,folder,content,title,description] of pages){
     ['property','og:site_name','AIO Finance'], ['property','og:title',title],
     ['property','og:description',description], ['property','og:url',canonical],
     ['property','og:image',image], ['property','og:image:width','1200'],
-    ['property','og:image:height','630'], ['property','og:image:alt','AIO Finance home and budget screens with fictional financial records'],
-    ['name','twitter:card','summary_large_image']
+    ['property','og:image:height','630'], ['property','og:image:alt','AIO Finance · Beyond Budgeting. Your money today. Your next move. Home with fictional records.'],
+    ['name','twitter:card','summary_large_image'], ['name','twitter:image',image],
+    ['name','twitter:image:alt','AIO Finance · Your money today. Your next move. Fictional Home dashboard.']
   ].map(([attribute,key,value]) => '<meta '+attribute+'="'+key+'" content="'+value+'">').join('\n');
   const schema = entry === 'home' ? '<script type="application/ld+json">'+JSON.stringify({
     '@context':'https://schema.org', '@type':'WebSite', name:'AIO Finance', url:site, description
@@ -64,15 +65,16 @@ for(const [entry,folder,content,title,description] of pages){
    .replace('<!-- PRODUCT_ASSETS -->',productAssets).replace('<!-- PAGE_META -->',meta+schema)
    .replace('<!-- CANONICAL -->',canonical)
    .replace('<!-- BODY_CLASS -->',entry)
-   .replaceAll('<!-- STORE_SLOTS -->',stores.purchasing).replaceAll('<!-- PLATFORM_SUMMARY -->',stores.summary)
+   .replaceAll('<!-- STORE_ACTION -->',stores.label).replaceAll('<!-- PLATFORM_SUMMARY -->',stores.summary)
+   .replaceAll('<!-- STORE_NOTE -->',stores.note)
    .replaceAll('<!-- PRICE_FAQ -->',stores.priceFaq)
    .replace(/<!-- PLATFORM ([a-zA-Z]+) -->/g,(_,key)=>platformNote(stores.features,key));
   if(entry==='home'){
     const previewVersion=new URL(versionedProductFiles['product.js'],site).search;
-    html=html.replace('id="theme-img" loading="lazy" src="assets/product/overhaul-theme-dollar-dark.webp"',
-      'id="theme-img" loading="lazy" src="assets/product/overhaul-theme-dollar-dark.webp'+previewVersion+'"');
+    html=html.replace('id="theme-img" loading="lazy" src="assets/product/dollar-dark-home.webp"',
+      'id="theme-img" loading="lazy" src="assets/product/dollar-dark-home.webp'+previewVersion+'"');
   }
-  if(entry==='home')html=html.replace('href="./">Home','href="./" aria-current="page">Home');
+  if(entry==='home')html=html.replace('aria-label="AIO Finance home"','aria-label="AIO Finance home" aria-current="page"');
   if(folder)html=html.replace(/href="#/g,'href="'+folder+'/#');
   if(folder)html=html.replace('href="'+folder+'/">','href="'+folder+'/" aria-current="page">');
   if(/<!--|Prepublication|Website preview|to be set when|must be finalized before publication/i.test(html))throw Error('Unresolved public content in '+entry);

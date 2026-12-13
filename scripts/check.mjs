@@ -23,7 +23,7 @@ for(const page of pages){
  assert.ok(html.includes('property="og:image"')&&html.includes('rel="canonical"'));
  assert.ok(!/<form\b|<iframe\b|<script[^>]+src="https:/i.test(html));
  assert.match(html, /<summary>Features<\/summary>/);
- assert.match(html, /href="\.\/#availability">Download<\/a>/);
+ assert.ok(html.includes('href="./#availability">'+stores.label+'</a>'));
  assert.ok(!/what[’']s new|what[s-]+new|changelog|testflight\.apple\.com|\/dispatch\//i.test(html));
  assert.ok(!/gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]+|BEGIN PRIVATE KEY/.test(html));
  const base=new URL(html.match(/<base href="([^"]+)">/)?.[1] || './','https://local.invalid/'+page);
@@ -37,16 +37,69 @@ for(const page of pages){
 }
 const home=read('index.html'),privacy=read('privacy/index.html'),support=read('support/index.html');
 assert.ok(!home.includes('id="policy-information"'),'Homepage has no full policy');
-for(const name of ['Beyond Budgeting','Spreadsheet Power.','Your Finances. Your Privacy. Your Control.','No Bank Connections','No Daily Transaction Logging','No Subscriptions','Make It Yours','Download AIO Finance','Planning a Move to Hawaii','Explore Sandbox','The Blueprint'])assert.ok(home.includes(name));
+for (const name of ['Beyond Budgeting.', 'Your Financial Life.<br>All in One Place.', 'Spreadsheet Power.', 'Your Finances. Your Privacy. Your Control.', 'No Bank Connections', 'No daily transaction logging required', 'No Subscriptions', 'The Blueprint', 'Make it yours.', 'Create your own reports.', 'Fictional data']) assert.ok(home.includes(name), name);
 const features=read('features/index.html');
-for(const name of ['Financial Planning Tools','Financial Management','The Blueprint','Household &amp; Privacy','App Screenshots'])assert.ok(features.includes(name));
-assert.ok(home.includes('fictional data'));
-assert.ok(home.includes('<h1>Beyond Budgeting</h1>'));
-assert.ok(home.includes('Create your own reports.'));
-assert.ok(read('features/financial-planning/index.html').includes('What if you paid $175 extra?'));
-assert.match(home, /Month 1 cash flow after planned savings<\/dt><dd>−\$3,400<\/dd>/);
-assert.match(home, /Lowest modeled accessible cash<\/dt><dd>\$12,000<\/dd>/);
-assert.ok(home.includes('One Purchase. No Subscriptions.'));
+for(const [slug,title] of featurePages) {
+  assert.ok(features.includes(title));
+  assert.ok(features.includes('href="features/'+slug+'/"'));
+}
+const planning=read('features/financial-planning/index.html');
+const estate=read('features/estate-reporting/index.html');
+const management=read('features/financial-management/index.html');
+for(const term of ['AIO Assistant (Beta)','Statement Analyzer (Beta)','Guided Setup','Explore by Goal']) assert.ok(management.includes(term));
+for(const term of ['Insurance','Master Asset Schedule','beneficiaries','Policy notes stay private']) assert.ok(estate.includes(term));
+for(const term of ['Sandbox','Investment Projection','Financial Freedom','Monte Carlo Analysis','Payoff vs. Investing','Cash Flow Forecast']) assert.ok(planning.includes(term));
+const dollars=value=>'$'+value.toLocaleString('en-US');
+assert.ok(home.includes(dollars(8000-3400-800)));
+assert.ok(management.includes(dollars(385000-215000)));
+assert.ok(estate.includes(dollars(660*2/12)) && estate.includes(dollars(3192/12)));
+const withdrawals=36*4000+204*3000;
+for(const value of [withdrawals,1200000-withdrawals,20000-4800-3200,3100+300,6700-4350-300]) assert.ok(planning.includes(dollars(value)));
+// Independent cent ledger. Only the accelerated strategy rolls the card payment into the loan.
+function payoff(extra){
+  let car=1200000, card=300000, interest=0, months=0;
+  while(car+card>0){
+    assert.ok(++months<100);
+    const autoInterest=Math.round(car*6/1200), cardInterest=Math.round(card*12/1200);
+    interest+=autoInterest+cardInterest;
+    const payment=Math.min(card+cardInterest,10000+extra);
+    card+=cardInterest-payment;
+    car=Math.max(0,car+autoInterest-30000-(extra ? 10000+extra-payment : 0));
+  }
+  return {months,interest};
+}
+assert.ok(estate.includes(dollars(660*2)));
+assert.ok(planning.includes(dollars(5200+1500)) && planning.includes(dollars(3100+900+350)));
+const basic=payoff(0), accelerated=payoff(20000);
+for(const item of [basic,accelerated]) {
+  assert.ok(planning.includes(dollars(item.interest/100)));
+  assert.ok(home.includes(item.months+' months'));
+}
+for(const page of [home,planning]){
+  assert.ok(page.includes(dollars((basic.interest-accelerated.interest)/100)));
+  assert.ok(page.includes((basic.months-accelerated.months)+' months'));
+}
+const pending={status:'coming-soon',url:null,priceLabel:null,launchMonth:null};
+const apple={status:'live',url:'https://apps.apple.com/app/id123456789',priceLabel:'Apple price',launchMonth:'2027-01'};
+const android={status:'live',url:'https://play.google.com/store/apps/details?id=com.example.finance',priceLabel:null};
+for(const a of [pending,apple])for(const b of [pending,android]){
+  const state=storefront({...config.availability,apple:a,android:b});
+  const count=Number(a===apple)+Number(b===android);
+  assert.equal(state.badges.length,count);
+  assert.equal(state.label,count?'Get AIO Finance':'Availability');
+  assert.equal(state.summary.includes(apple.url),a===apple);
+  assert.equal(state.summary.includes(android.url),b===android);
+  assert.equal(state.summary.includes('Apple price'),a===apple);
+  assert.equal(state.summary.includes('See listing for local pricing'),b===android);
+  assert.ok(!state.summary.includes('January'));
+}
+const dated=storefront({...config.availability,apple:{...pending,launchMonth:'2027-01'},android:{...pending,launchMonth:'2027-04'}});
+assert.match(dated.summary,/January 2027.*April 2027/);
+assert.ok(!dated.summary.includes('href='));
+assert.throws(()=>storefront({...config.availability,android:{...pending,launchMonth:'2027-13'}}));
+assert.throws(()=>storefront({...config.availability,apple:{...pending,priceLabel:'unconfirmed'}}));
+assert.throws(()=>storefront({...config.availability,android:{...android,url:'https://example.com/store/apps/details?id=com.example.app'}}));
+assert.ok(home.includes(stores.summary) && home.includes(stores.note));
 assert.match(support, /Send Feedback, choose Report a Bug or Request a Feature, then select Prepare Email/);
 assert.match(read('404.html'), /href="\/product\.css"/);
 assert.match(read('404.html'), /href="\/">Return to AIO Finance/);
@@ -57,14 +110,12 @@ assert.ok(support.includes('aiofinancesupport@gmail.com')&&support.includes('Req
 const js=['product.js','themes.js'].map(read).join('\n');assert.ok(!/fetch\(|XMLHttpRequest|localStorage|document.cookie|sendBeacon|WebSocket/.test(js));
 const sitemap=read('sitemap.xml');
 for(const page of pages) assert.ok(sitemap.includes('https://aiofinanceapp.github.io/'+page.replace('index.html','')));
-assert.match(stores.purchasing,/store-slots/);
-assert.equal((stores.purchasing.match(/Coming Soon/g)||[]).length,2-stores.badges.length);
 assert.throws(()=>storefront({...config.availability,apple:{status:'live',url:'https://testflight.apple.com/join/example',priceLabel:null}}));
 assert.throws(()=>storefront({...config.availability,apple:{status:'coming-soon',url:'https://apps.apple.com/',priceLabel:null}}));
 if(config.privacyEffectiveDate===null){assert.ok(!privacy.includes('Effective date:')&&!privacy.includes('class="policy-status"'));const result=spawnSync(process.execPath,[path.join(root,'scripts/build.mjs'),'--publish'],{encoding:'utf8'});assert.notEqual(result.status,0);assert.ok(result.stderr.includes('Publication blocked'));}
 const total=expected.reduce((sum,p)=>sum+fs.statSync(path.join(out,p)).size,0);
 assert.ok(total<6000000,'Bound the complete artifact, including preserved public downloads.');
-const heroAssets=[...home.matchAll(/<img class="hero-device[^"]*"[^>]+src="([^"]+)"/g)].map(match=>match[1]);
-assert.equal(heroAssets.length,2);
+const heroAssets=[...home.split('</section>')[0].matchAll(/<img class="device[^"]*"[^>]+src="([^"]+)"/g)].map(match=>match[1]);
+assert.equal(heroAssets.length,1);
 assert.ok(heroAssets.reduce((sum,p)=>sum+fs.statSync(path.join(out,p)).size,0)<250000,'Homepage hero asset budget.');
 console.log('PASS: build artifact allowlist, shared content, routes and fragments, navigation, privacy wording, no placeholders, assets, no trackers, and publication-date guard. '+total+' bytes total.');
