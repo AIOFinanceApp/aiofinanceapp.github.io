@@ -15,6 +15,7 @@ assert.deepEqual(list(out).sort(),expected,'Deployment allowlist');
 const read=file=>fs.readFileSync(path.join(out,file),'utf8');
 for(const page of pages){
  const html=read(page),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+ assert.ok(!/Dismiss Setup|Automatic Setup Tips|Skip Tutorial|Skip for Now|Start Fresh|Guided Tutorial|Start Full Tutorial|Mark Not Applicable/i.test(html), 'Keep onboarding controls in the app');
  assert.equal(ids.length,new Set(ids).size);assert.equal((html.match(/<h1\b/g)||[]).length,1);
  assert.ok(html.includes('lang="en"')&&html.includes('name="viewport"'));
  assert.ok(!/Prepublication|placeholder|to be set|must be finalized|<!--|Beta information|Beta Access/i.test(html),'No public draft instructions or removed CTAs');
@@ -36,17 +37,20 @@ for(const page of pages){
 }
 const home=read('index.html'),privacy=read('privacy/index.html'),support=read('support/index.html');
 assert.ok(!home.includes('id="policy-information"'),'Homepage has no full policy');
-for(const name of ['Your Financial Life','No Bank Connections','No Daily Transaction Logging Required','No Subscriptions','Make It Yours','Download AIO Finance','Planning a Move to Hawaii','Explore Sandbox','The Blueprint'])assert.ok(home.includes(name));
+for(const name of ['Beyond Budgeting','Spreadsheet Power.','Your Finances. Your Privacy. Your Control.','No Bank Connections','No Daily Transaction Logging','No Subscriptions','Make It Yours','Download AIO Finance','Planning a Move to Hawaii','Explore Sandbox','The Blueprint'])assert.ok(home.includes(name));
 const features=read('features/index.html');
 for(const name of ['Financial Planning Tools','Financial Management','The Blueprint','Household &amp; Privacy','App Screenshots'])assert.ok(features.includes(name));
 assert.ok(home.includes('fictional data'));
-assert.match(home, /<h1><span>Your Financial Life\.<\/span> <span>All in One Place\.<\/span><\/h1>/);
-assert.match(home, /Month 1 cash flow after planned savings<\/dt><dd>\u2212\$3,400<\/dd>/);
+assert.ok(home.includes('<h1>Beyond Budgeting</h1>'));
+assert.ok(home.includes('Create your own reports.'));
+assert.ok(read('features/financial-planning/index.html').includes('What if you paid $175 extra?'));
+assert.match(home, /Month 1 cash flow after planned savings<\/dt><dd>−\$3,400<\/dd>/);
 assert.match(home, /Lowest modeled accessible cash<\/dt><dd>\$12,000<\/dd>/);
 assert.ok(home.includes('One Purchase. No Subscriptions.'));
 assert.match(support, /Send Feedback, choose Report a Bug or Request a Feature, then select Prepare Email/);
 assert.match(read('404.html'), /href="\/product\.css"/);
 assert.match(read('404.html'), /href="\/">Return to AIO Finance/);
+assert.ok(privacy.includes('id="policy-assistant"') && privacy.includes('Conversation History'), 'Preserve Assistant disclosures');
 assert.ok(privacy.includes('id="policy-information"')&&privacy.includes('id="policy-retention"'));
 assert.ok(!/<details\b[^>]*\bopen(?:[\s=>])/i.test(support),'FAQs start collapsed');
 assert.ok(support.includes('aiofinancesupport@gmail.com')&&support.includes('Request a Feature'));

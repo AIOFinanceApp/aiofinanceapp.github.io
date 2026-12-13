@@ -251,8 +251,10 @@ summary { padding: 11px 0; min-height: 44px; cursor: pointer; font-weight: 650; 
 .overhaul-hero {
   background: radial-gradient(ellipse at 79% 23%, #28634e 0%, #102e26 59%);
 }
-.overhaul-hero h1 { font-size: clamp(2.35rem, 6.3vw, 4.5rem); }
-.overhaul-hero h1 span { display: block; }
+.overhaul-hero h1 { font-size: clamp(2rem, 5.1vw, 4rem); margin-bottom: 0; }
+.brand-power { font-size: clamp(1.55rem, 3.3vw, 2.55rem); font-weight: 700; line-height: 1.12; letter-spacing: -.04em; color: #91f1c6; margin: .25em 0 .7em; }
+.brand-promise { font-size: clamp(1.05rem, 1.6vw, 1.39rem); font-weight: 650; line-height: 1.4; color: white; margin: 0 0 .6em; text-wrap: balance; }
+.overhaul-hero .hero-copy .lede { margin-top: 0; max-width: 45ch; }
 .overhaul-hero .hero-layout { grid-template-areas: "copy art" "facts facts"; row-gap: clamp(19px, 3vw, 36px); }
 .overhaul-hero .hero-copy { grid-area: copy; }
 .overhaul-hero .hero-art { grid-area: art; }
@@ -348,7 +350,7 @@ summary { padding: 11px 0; min-height: 44px; cursor: pointer; font-weight: 650; 
 .availability h2 { font-size: clamp(2rem, 4.35vw, 3.7rem); }
 @media (min-width: 1100px) {
   .overhaul-hero .hero-layout { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: 30px; }
-  .overhaul-hero h1 span { white-space: nowrap; }
+  .overhaul-hero h1 { text-wrap: balance; }
 }
 @media (max-width: 780px) {
   .overhaul-hero .hero-layout, .management-layout, .scenario-grid { grid-template-columns: minmax(0,1fr); }
@@ -374,3 +376,9 @@ summary { padding: 11px 0; min-height: 44px; cursor: pointer; font-weight: 650; 
   .scenario-results dl { grid-template-columns: minmax(0,1fr); }
 }
 
+
+@media (max-width: 370px) {
+  .site-header { flex-wrap: wrap; justify-content: center; gap: 4px; height: auto; }
+  .site-header nav { width: 100%; justify-content: space-between; }
+  .features-menu div { left: 0; right: auto; max-width: calc(100vw - 40px); }
+}

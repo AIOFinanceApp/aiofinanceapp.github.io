@@ -4,8 +4,8 @@ const slots = {
 };
 
 export const featurePages = [
-  ['financial-management', 'Financial Management', 'Review your budget, account balances, cash flow calendar, financial history and outlook.'],
-  ['financial-planning', 'Financial Planning', 'Explore retirement, financing, life events, combined scenarios, rentals and business decisions.'],
+  ['financial-management', 'Financial Management', 'Review your budget, account balances, cash flow calendar, financial history and statement analysis.'],
+  ['financial-planning', 'Financial Planning', 'Explore Monte Carlo Analysis, retirement planning, financing, Sandbox, rentals and business decisions.'],
   ['estate-reporting', 'Estate &amp; Reporting', 'Map ownership in Blueprint and prepare financial statements, asset schedules and planning reports.'],
   ['household-privacy', 'Household &amp; Privacy', 'Understand private and shared workspaces, encrypted local storage, sync and optional backup.']
 ];
