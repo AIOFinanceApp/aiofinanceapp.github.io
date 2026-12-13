@@ -19,7 +19,7 @@ for(const page of pages){
  const html=read(page),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.ok(!/Dismiss Setup|Automatic Setup Tips|Skip Tutorial|Skip for Now|Start Fresh|Guided Tutorial|Start Full Tutorial|Mark Not Applicable/i.test(html), 'Keep onboarding controls in the app');
  assert.equal(ids.length,new Set(ids).size);assert.equal((html.match(/<h1\b/g)||[]).length,1);
- assert.ok(html.includes('© '+copyrightYear()+' AIO Finance'));
+ assert.ok(html.includes('© '+copyrightYear()+' AIO'));
  assert.ok(html.includes('lang="en"')&&html.includes('name="viewport"'));
  assert.ok(!/Prepublication|placeholder|to be set|must be finalized|<!--|Beta information|Beta Access/i.test(html),'No public draft instructions or removed CTAs');
  assert.equal((html.match(/name="description"/g)||[]).length,1);
@@ -94,7 +94,7 @@ for(const a of [pending,apple])for(const b of [pending,android]){
   const state=storefront({...config.availability,apple:a,android:b});
   const count=Number(a===apple)+Number(b===android);
   assert.equal(state.badges.length,count);
-  assert.equal(state.label,count?'Get AIO Finance':'Availability');
+  assert.equal(state.label,count?'Get AIO':'Availability');
   assert.equal(state.summary.includes(apple.url),a===apple);
   assert.equal(state.summary.includes(android.url),b===android);
   assert.equal(state.summary.includes('Apple price'),a===apple);
@@ -110,7 +110,7 @@ assert.throws(()=>storefront({...config.availability,android:{...android,url:'ht
 assert.ok(home.includes(stores.summary) && home.includes(stores.note));
 assert.match(support, /Send Feedback, choose Report a Bug or Request a Feature, then select Prepare Email/);
 assert.match(read('404.html'), /href="\/product\.css"/);
-assert.match(read('404.html'), /href="\/">Return to AIO Finance/);
+assert.match(read('404.html'), /href="\/">Return to AIO/);
 assert.ok(privacy.includes('id="policy-assistant"') && privacy.includes('Conversation History'), 'Preserve Assistant disclosures');
 assert.ok(privacy.includes('id="policy-information"')&&privacy.includes('id="policy-retention"'));
 assert.ok(!/<details\b[^>]*\bopen(?:[\s=>])/i.test(support),'FAQs start collapsed');

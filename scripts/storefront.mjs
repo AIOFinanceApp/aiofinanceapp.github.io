@@ -40,16 +40,16 @@ export function storefront(availability) {
     return {...slot, status, url, priceLabel, timing};
   });
   const live = platforms.some(p => p.status === 'live');
-  const label = live ? 'Get AIO Finance' : 'Availability';
+  const label = live ? 'Get AIO' : 'Availability';
   const summary = '<div class="platform-summary">'+platforms.map(platform => {
-    const listing = '<a class="store-live" href="'+escape(platform.url)+'"><img src="'+platform.badge+'" width="144" height="48" alt="Get AIO Finance on '+platform.name+'"></a>';
+    const listing = '<a class="store-live" href="'+escape(platform.url)+'"><img src="'+platform.badge+'" width="144" height="48" alt="Get AIO on '+platform.name+'"></a>';
     const upcoming = platform.timing ? 'Planned for '+platform.timing+'. Timing may change.' : 'Coming Soon';
     return '<article><h3>'+platform.name+'</h3>'+(platform.status === 'live'
       ? listing+'<p>'+escape(platform.priceLabel || 'See listing for local pricing.')+'</p>'
       : '<p>'+upcoming+'</p>')+'</article>';
   }).join('')+'</div>';
   return {label, summary, offer:'One-time purchase', note:live ? "Check the store listing for device requirements and local pricing." : "Public downloads aren’t available yet. We’ll post store links here when they’re ready.", badges:platforms.filter(platform=>platform.status==='live').map(platform=>platform.badge), features,
-    priceFaq:'<p>No. AIO Finance is designed for a one-time purchase. See the <a href="./#availability">availability section</a> for storefront pricing and availability.</p>'};
+    priceFaq:'<p>No. AIO is designed for a one-time purchase. See the <a href="./#availability">availability section</a> for storefront pricing and availability.</p>'};
 }
 
 const supportedCopy = {

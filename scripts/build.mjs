@@ -18,11 +18,11 @@ if(process.argv.includes('--publish') && !validDate) throw Error('Publication bl
 const effective=validDate?'<p class="policy-status">Effective '+new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z'))+'</p>':'';
 const shell=read('src/index.html').replace('<!-- COPYRIGHT_YEAR -->',copyrightYear());
 const pages = [
-  ['home', '', read('src/home.html'), 'AIO Finance | Beyond Budgeting. Personal Finance Without Bank Connections', 'Your Financial Life. All in One Place. Manage your money, plan retirement and organize your estate without bank connections or subscriptions.'],
-  ['features', 'features', read('src/features.html'), 'Financial Management, Planning and Estate Tools | AIO Finance', 'Explore a financial spreadsheet alternative for budgeting, tracking net worth, comparing debt payments, organizing an estate and sharing household records.'],
-  ['privacy', 'privacy', read('src/privacy.html').replace('<!-- EFFECTIVE_DATE -->', effective), 'Privacy Policy | AIO Finance', 'Learn how AIO Finance handles local financial records, optional sync and sharing, backups, exports and website visits.'],
-  ['support', 'support', read('src/support.html'), 'Support and Frequently Asked Questions | AIO Finance', 'Find help with platform availability, encrypted backups, phone replacement and statement imports, or report a bug.'],
-  ...featurePages.map(([slug,label,description])=>[slug,'features/'+slug,read('src/feature-'+slug+'.html'),label+' | AIO Finance',description])
+  ['home', '', read('src/home.html'), 'AIO: Beyond Budgeting | Personal Finance Without Bank Connections', 'Your Financial Life. All in One Place. Manage your money, plan retirement and organize your estate without bank connections or subscriptions.'],
+  ['features', 'features', read('src/features.html'), 'Financial Management, Planning and Estate Tools | AIO', 'Explore a financial spreadsheet alternative for budgeting, tracking net worth, comparing debt payments, organizing an estate and sharing household records.'],
+  ['privacy', 'privacy', read('src/privacy.html').replace('<!-- EFFECTIVE_DATE -->', effective), 'Privacy Policy | AIO', 'Learn how AIO handles local financial records, optional sync and sharing, backups, exports and website visits.'],
+  ['support', 'support', read('src/support.html'), 'Support and Frequently Asked Questions | AIO', 'Find help with platform availability, encrypted backups, phone replacement and statement imports, or report a bug.'],
+  ...featurePages.map(([slug,label,description])=>[slug,'features/'+slug,read('src/feature-'+slug+'.html'),label+' | AIO',description])
 ];
 for (const name of [...siteAssets,...stores.badges]) {
   const destination = path.join(out, name);
@@ -49,15 +49,15 @@ for(const [entry,folder,content,title,description] of pages){
   const image = new URL('assets/product/social-preview.webp', site).href;
   const meta = [
     ['name','description',description], ['property','og:type','website'],
-    ['property','og:site_name','AIO Finance'], ['property','og:title',title],
+    ['property','og:site_name','AIO'], ['property','og:title',title],
     ['property','og:description',description], ['property','og:url',canonical],
     ['property','og:image',image], ['property','og:image:width','1200'],
-    ['property','og:image:height','630'], ['property','og:image:alt','AIO Finance · Beyond Budgeting. Your money today. Your next move. Home with fictional records.'],
+    ['property','og:image:height','630'], ['property','og:image:alt','AIO · Beyond Budgeting. Home with fictional records.'],
     ['name','twitter:card','summary_large_image'], ['name','twitter:image',image],
-    ['name','twitter:image:alt','AIO Finance · Your money today. Your next move. Fictional Home dashboard.']
+    ['name','twitter:image:alt','AIO · Beyond Budgeting. Fictional Home dashboard.']
   ].map(([attribute,key,value]) => '<meta '+attribute+'="'+key+'" content="'+value+'">').join('\n');
   const schema = entry === 'home' ? '<script type="application/ld+json">'+JSON.stringify({
-    '@context':'https://schema.org', '@type':'WebSite', name:'AIO Finance', url:site, description
+    '@context':'https://schema.org', '@type':'WebSite', name:'AIO', url:site, description
   })+'</script>' : '';
   const target=path.join(out,folder);fs.mkdirSync(target,{recursive:true});
   const base='../'.repeat(folder.split('/').length);
@@ -75,14 +75,14 @@ for(const [entry,folder,content,title,description] of pages){
     html=html.replace('id="theme-img" loading="lazy" src="assets/product/dollar-dark-home.webp"',
       'id="theme-img" loading="lazy" src="assets/product/dollar-dark-home.webp'+previewVersion+'"');
   }
-  if(entry==='home')html=html.replace('aria-label="AIO Finance home"','aria-label="AIO Finance home" aria-current="page"');
+  if(entry==='home')html=html.replace('aria-label="AIO: Beyond Budgeting home"','aria-label="AIO: Beyond Budgeting home" aria-current="page"');
   if(folder)html=html.replace(/href="#/g,'href="'+folder+'/#');
   if(folder)html=html.replace('href="'+folder+'/">','href="'+folder+'/" aria-current="page">');
   if(/<!--|Prepublication|Website preview|to be set when|must be finalized before publication/i.test(html))throw Error('Unresolved public content in '+entry);
   fs.writeFileSync(path.join(target,'index.html'),html);
 }
 fs.writeFileSync(path.join(out,'.nojekyll'),'');
-fs.writeFileSync(path.join(out,'404.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found — AIO Finance</title><link rel="stylesheet" href="/product.css"><main class="shell"><h1>Page not found</h1><p><a class="button primary" href="/">Return to AIO Finance</a></p></main></html>');
+fs.writeFileSync(path.join(out,'404.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found — AIO</title><link rel="stylesheet" href="/product.css"><main class="shell"><h1>Page not found</h1><p><a class="button primary" href="/">Return to AIO</a></p></main></html>');
 fs.writeFileSync(path.join(out,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+site+'sitemap.xml\n');
 fs.writeFileSync(path.join(out,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.map(([,folder])=>'<url><loc>'+site+(folder?folder+'/':'')+'</loc></url>').join('')+'</urlset>');
 const previous=fs.mkdtempSync(path.join(root,'.site-previous-'));
