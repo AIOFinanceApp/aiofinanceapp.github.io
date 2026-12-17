@@ -53,7 +53,7 @@ export const siteAssets = [
   "assets/product/overhaul-theme-lavender-slate.webp",
   "assets/product/overhaul-theme-santorini-dark.webp",
   "assets/product/overhaul-theme-santorini-light.webp",
-  "assets/product/overhaul-trend-bridge.webp",
+  "assets/product/overhaul-financial-history.webp",
   "assets/product/sample-blueprint.pdf",
   "assets/product/sample-blueprint.webp",
   "assets/product/sample-investment.pdf",

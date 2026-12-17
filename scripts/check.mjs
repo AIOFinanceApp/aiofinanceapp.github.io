@@ -41,7 +41,7 @@ for(const page of pages){
 const home=read('index.html'),privacy=read('privacy/index.html'),support=read('support/index.html');
 assert.ok(!home.includes('id="policy-information"'),'Homepage has no full policy');
 for (const name of ['Beyond Budgeting.', 'Your Financial Life.<br>All in One Place.', 'Spreadsheet Power.', 'Your Finances. Your Privacy. Your Control.', 'No Bank Connections', 'No Daily Transaction Logging Required', 'No Subscriptions', 'The Blueprint', 'Make it yours.', 'Create your own reports.', 'Fictional data']) assert.ok(home.replace(/<\/?span>/g,'').includes(name), name);
-for (const term of ['Guided Setup','Replay a tutorial','Help &amp; Guide','Explore by Goal',stores.offer]) assert.ok(home.includes(term));
+for (const term of ['Quick Add','Quick Update','Help &amp; Guide','Explore by Goal',stores.offer]) assert.ok(home.includes(term));
 assert.ok(!home.includes('monthly plan once'));
 const features=read('features/index.html');
 for(const [slug,title] of featurePages) {
@@ -51,7 +51,7 @@ for(const [slug,title] of featurePages) {
 const planning=read('features/financial-planning/index.html');
 const estate=read('features/estate-reporting/index.html');
 const management=read('features/financial-management/index.html');
-for(const term of ['AIO Assistant (Beta)','Statement Analyzer (Beta)','Guided Setup','Explore by Goal']) assert.ok(management.includes(term));
+for(const term of ['AIO Assistant (Beta)','Statement Analyzer (Beta)','Financial History','Explore by Goal']) assert.ok(management.includes(term));
 for(const term of ['Insurance','Master Asset Schedule','beneficiaries','policy notes stay private']) assert.ok(estate.includes(term));
 for(const term of ['Sandbox','Investment Projection','Financial Freedom','Monte Carlo Analysis','Payoff vs. Investing','Cash Flow Forecast']) assert.ok(planning.includes(term));
 const dollars=value=>'$'+value.toLocaleString('en-US');
